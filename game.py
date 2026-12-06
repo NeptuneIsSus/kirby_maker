@@ -1,6 +1,7 @@
 import pygame
 import sys
 from systems import controls
+from entities.player import Player
 
 pygame.init()
 
@@ -9,9 +10,46 @@ pygame.display.set_caption("Kirby Maker")
 icon = pygame.image.load("icon.ico")
 pygame.display.set_icon(icon)
 
-window = pygame.display.set_mode((640, 480))
+GAME_SCALE = (320,180)
+
+canvas = pygame.Surface(GAME_SCALE)
+window = pygame.display.set_mode((640, 360), pygame.RESIZABLE)
 
 clock = pygame.time.Clock()
+
+player = Player()
+
+def process():
+    delta = 0.166666
+
+    player.process(delta)
+
+def draw():
+    canvas.fill((30,30,40))
+
+    player.draw(canvas)
+
+def display_canvas():
+    window_w, window_h = window.get_size()
+
+    scale = min(
+        window_w / int(GAME_SCALE[0]),
+        window_h / int(GAME_SCALE[1])
+    )
+
+    scaled_w = int(GAME_SCALE[0] * scale)
+    scaled_h = int(GAME_SCALE[1] * scale)
+
+    scaled_canvas = pygame.transform.scale(
+        canvas,
+        (scaled_w,scaled_h)
+    )
+
+    x = (window_w - scaled_w) // 2
+    y = (window_h - scaled_h) // 2
+
+    window.fill((0,0,0))
+    window.blit(scaled_canvas,(x,y))
 
 while True:
     for event in pygame.event.get():
@@ -20,6 +58,9 @@ while True:
             sys.exit()
 
     controls.update()
-
+    process()
+    draw()
+    display_canvas()
+    
     pygame.display.update()
     clock.tick(60)
