@@ -1,15 +1,22 @@
-from entities.entity import Entity, Sprite
+from entities.entity import Entity
 from systems import controls as INP
 
 class Player(Entity):
     def ready(self) -> None:
-        self.sprite.set_image("assets/img/player/kirby/gba/idle.png")
+        self.sprite.add_image("assets/img/player/kirby/gba/idle.png","idle")
+        self.sprite.add_image("assets/img/player/kirby/gba/walk_strip10.png","walk",10)
+
+        self.sprite.set_image("idle")
+
         self.sprite.offset_y = -16
 
         self.speed:float = self.tiles_per_second(1.5)
 
         self.x = 160
         self.y = 90
+
+        self.anim_timer:float = 0.0
+        print("apple")
 
     def process(self, delta: float) -> None:
         xi:float = float(INP.is_pressed(INP.KEYS.RIGHT)) - float(INP.is_pressed(INP.KEYS.LEFT))
@@ -25,3 +32,13 @@ class Player(Entity):
         self.move_and_slide(delta)
 
         #print("Position:",self.x,self.y)
+
+        if not xi:
+            self.sprite.set_image("idle")
+            return
+
+        self.sprite.set_image("walk")
+        self.anim_timer += delta
+        if self.anim_timer >= 0.3:
+            self.anim_timer -= 0.3
+            self.sprite.add_frame()
