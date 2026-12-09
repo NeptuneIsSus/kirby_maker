@@ -1,12 +1,16 @@
-from pygame import Surface, image, Rect
+from pygame import Surface, image, Rect, transform
 
 class Sprite:
-    def __init__(self, name="untitled sprite", centered:bool=True, offset_x:int=0, offset_y:int=0, flip_h:bool=False, flip_v:bool=False) -> None:
+    def __init__(self, name="untitled sprite", centered:bool=True, offset_x:int=0, offset_y:int=0, flip_x:bool=False, flip_y:bool=False) -> None:
         self.x:float = 0.0
         self.y:float = 0.0
 
         self.img:Surface
+
         self.sheet:Surface
+        self.xsheet:Surface|None = None
+        self.ysheet:Surface|None = None
+        self.ssheet:Surface|None = None
 
         self.sheets:dict[str,dict] = dict()
 
@@ -21,8 +25,7 @@ class Sprite:
         self.offset_x,self.offset_y = offset_x,offset_y
         self.centered:bool = centered
 
-        self.flip_h, self.flip_v = flip_h, flip_v
-        self.flipped:bool = False
+        self.flip_x, self.flip_y = flip_x, flip_y
 
         self.full_w:int = 0
         self.full_h:int = 0
@@ -48,9 +51,13 @@ class Sprite:
         self.frame_w,self.frame_h = grab["frame_size"]
 
         self.sheet = grab["img"]
+        self.xsheet = grab["xflip"]
+        self.ysheet = grab["yflip"]
+        self.ssheet = grab["sflip"]
+
         self.set_frame(0)
 
-    def add_image(self, file:str, name:str|None=None, x_frames:int=1, y_frames:int=1) -> None:
+    def add_image(self, file:str, name:str|None=None, x_frames:int=1, y_frames:int=1, allow_xflip:bool=False, allow_yflip:bool=False) -> None:
         if name is None:
             name = file
             print(f"<!!> No name was given, defaulting sheet name to filepath ({file}) <!!>")
@@ -67,7 +74,10 @@ class Sprite:
             sheet_dimensions = (1,1)
             print(f"<!!> Sprite: \"{self.name}\" was given an image with invalid frames ({x_frames}x{y_frames}) <!!>")
 
-        img = image.load(file)
+        img:Surface = image.load(file)
+        xflip:Surface|None = None
+        yflip:Surface|None = None
+        sflip:Surface|None = None
 
         sheet_size:tuple[int,int] = img.get_size()
 
@@ -76,8 +86,18 @@ class Sprite:
 
         frame_size:tuple[int,int] = (fw,fh)
 
+        if allow_xflip:
+            xflip = transform.flip(img,True,False)
+        if allow_yflip:
+            yflip = transform.flip(img,False,True)
+        if allow_xflip and allow_yflip:
+            sflip = transform.flip(img,True,True)
+
         self.sheets[name] = {
             "img":img,
+            "xflip":xflip,
+            "yflip":yflip,
+            "sflip":sflip,
             "frames":frames,
             "sheet_dimensions":sheet_dimensions,
             "sheet_size":sheet_size,
@@ -85,14 +105,35 @@ class Sprite:
         }
 
     def set_frame(self,value:int):
+        sheet:Surface|None
+        if self.flip_x and self.flip_y:
+            sheet = self.ssheet
+            print("sheet set to unflipped")
+        elif self.flip_x:
+            sheet = self.xsheet
+            print("sheet set to x flipped")
+        elif self.flip_x:
+            sheet = self.ysheet
+            print("sheet set to y flipped")
+        else:
+            sheet = self.sheet
+            print("sheet set to both flipped")
+
+        if sheet is None:
+            print(f"<!!> {self.current_sheet}'s current state (flip x:{self.flip_x},flip y:{self.flip_y}) came out as None <!!>")
+            return
+        
         if self.max_frame == 1:
-            self.img = self.sheet
+            self.img = sheet
             return
 
         self.frame = value % self.max_frame
 
         x:int = self.frame % self.fx
         y:int = self.frame // self.fx
+
+        if self.flip_x: x = self.fx - 1 - x
+        if self.flip_y: y = self.fy - 1 - y
 
         rect = Rect(
             x * self.frame_w,
@@ -101,10 +142,28 @@ class Sprite:
             self.frame_h
         )
 
-        self.img = self.sheet.subsurface(rect)
+        self.img = sheet.subsurface(rect)
 
     def add_frame(self,value:int=1):
         self.set_frame(self.frame + value)
+
+    def flip(self,flip_x:bool|None=None,flip_y:bool|None=None, update:bool=True) -> None:
+        if not flip_x is None:
+            if self.xsheet is None:
+                print(f"<!!> {self.current_sheet} isn't allowed to flip horizontally, cancelling operation <!!>")
+                return
+            self.flip_x = flip_x
+        
+        if not flip_y is None:
+            if self.ysheet is None:
+                print(f"<!!> {self.current_sheet} isn't allowed to flip vertically, cancelling operation <!!>")
+                return
+            self.flip_y = flip_y
+
+        print(f"set to flip x:{flip_x} y:{flip_y}")
+
+        if update:
+            self.set_frame(self.frame)
 
     def draw(self, screen:Surface):
         a,b = self.x, self.y
@@ -118,12 +177,7 @@ class Sprite:
         y = round(b)
         position = (x,y)
 
-        if self.flip_h or self.flip_v:
-            pass
-        else:
-            img = self.img
-
-        screen.blit(img, position)
+        screen.blit(self.img, position)
 
 class Entity:
     def __init__(self, x:float=0, y:float=0) -> None:
