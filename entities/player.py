@@ -5,21 +5,20 @@ from systems.common import normalize
 class Player(Entity):
     def ready(self) -> None:
         self.sprite.add_image("assets/img/player/kirby/gba/idle.png","idle",allow_xflip=True)
-        self.sprite.add_image("assets/img/player/kirby/gba/walk_strip10.png","walk",10,allow_xflip=True)
+        self.sprite.add_image("assets/img/player/kirby/gba/walk.png","walk",10,allow_xflip=True)
 
         self.sprite.set_image("idle")
 
         self.sprite.offset_y = -16
 
-        self.speed:float = self.tiles_per_second(1.5)
+        self.speed:float = self.tiles_per_second(0.5)
 
-        self.x = 160
-        self.y = 90
+        self.x = 120
+        self.y = 80
 
         self.anim_timer:float = 0.0
 
         self.direction:int = 1
-        print("apple")
 
     def process(self, delta: float) -> None:
         xi:float = float(INP.is_pressed(INP.KEYS.RIGHT)) - float(INP.is_pressed(INP.KEYS.LEFT))

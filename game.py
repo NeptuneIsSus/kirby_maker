@@ -10,14 +10,14 @@ pygame.display.set_caption("Kirby Maker")
 icon = pygame.image.load("icon.ico")
 pygame.display.set_icon(icon)
 
-GAME_SCALE = (320,180)
+GAME_SCALE = (240,160)
 
 canvas = pygame.Surface(GAME_SCALE)
-window = pygame.display.set_mode((640, 360), pygame.RESIZABLE)
+window = pygame.display.set_mode((480, 320), pygame.RESIZABLE)
 
 clock = pygame.time.Clock()
 
-player = Player()
+player = Player(name="kirby")
 
 def process():
     delta = 0.166666
