@@ -1,6 +1,7 @@
 import pygame
 import sys
 from systems import controls
+from systems.common import SCREEN_SIZE
 from entities.player import Player
 
 pygame.init()
@@ -10,9 +11,7 @@ pygame.display.set_caption("Kirby Maker")
 icon = pygame.image.load("icon.ico")
 pygame.display.set_icon(icon)
 
-GAME_SCALE = (240,160)
-
-canvas = pygame.Surface(GAME_SCALE)
+canvas = pygame.Surface(SCREEN_SIZE)
 window = pygame.display.set_mode((480, 320), pygame.RESIZABLE)
 
 clock = pygame.time.Clock()
@@ -31,12 +30,12 @@ def display_canvas():
     window_w, window_h = window.get_size()
 
     scale = min(
-        window_w / int(GAME_SCALE[0]),
-        window_h / int(GAME_SCALE[1])
+        window_w / int(SCREEN_SIZE[0]),
+        window_h / int(SCREEN_SIZE[1])
     )
 
-    scaled_w = int(GAME_SCALE[0] * scale)
-    scaled_h = int(GAME_SCALE[1] * scale)
+    scaled_w = int(SCREEN_SIZE[0] * scale)
+    scaled_h = int(SCREEN_SIZE[1] * scale)
 
     scaled_canvas = pygame.transform.scale(
         canvas,

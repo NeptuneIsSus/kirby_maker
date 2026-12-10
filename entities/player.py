@@ -1,5 +1,6 @@
 from entities.entity import Entity
 from systems import controls as INP
+from systems import camera
 from systems.common import normalize
 
 class Player(Entity):
@@ -11,7 +12,7 @@ class Player(Entity):
 
         self.sprite.offset_y = -16
 
-        self.speed:float = self.tiles_per_second(0.5)
+        self.speed:float = self.tiles_per_second(2.5)
 
         self.x = 120
         self.y = 80
@@ -21,6 +22,8 @@ class Player(Entity):
         self.direction:int = 1
 
     def process(self, delta: float) -> None:
+        #camera.x += 15*delta
+
         xi:float = float(INP.is_pressed(INP.KEYS.RIGHT)) - float(INP.is_pressed(INP.KEYS.LEFT))
         yi:float = float(INP.is_pressed(INP.KEYS.DOWN)) - float(INP.is_pressed(INP.KEYS.UP))
 

@@ -1,5 +1,7 @@
 from pygame import Surface, image, Rect, transform
 import json
+from systems import camera
+from systems.common import SCREEN_SIZE
 
 loaded_sheets:dict[str,dict[str,dict]] = dict()
 
@@ -216,9 +218,6 @@ class Sprite:
         if self.anim_data["type"] == "still":
             return
 
-        print("progress",self.anim_progress)
-        print("index",self.anim_index)
-
         global animation_fps
         self.timer += delta
         if self.timer < animation_fps:
@@ -246,11 +245,14 @@ class Entity:
         self.vx:float = 0
         self.vy:float = 0
 
+        self.relevancy_radius:tuple[int,int] = (16,16)
+        self.stays_relevant:bool = False
+        self.is_relevant:bool
+
         self.ready()
 
     def draw(self, screen:Surface) -> None:
-        self.sprite.x = round(self.x)
-        self.sprite.y = round(self.y)
+        self.sprite.x,self.sprite.y = self.get_local_position()
         self.sprite.draw(screen)
 
     def process(self, delta:float) -> None:
@@ -265,3 +267,24 @@ class Entity:
 
     def tiles_per_second(self,tiles:float) -> float:
         return tiles * 16
+
+    def get_local_position(self) -> tuple[int,int]:
+        return (round(self.x) - camera.x, round(self.y) - camera.y)
+
+    def check_relevancy(self) -> bool:
+        if self.stays_relevant:
+            return True
+        
+        x,y = self.get_local_position()
+
+        if x - self.relevancy_radius[0] < 0:
+            return False
+        if y - self.relevancy_radius[1] < 0:
+            return False
+
+        if x + self.relevancy_radius[0] > SCREEN_SIZE[0]:
+            return False
+        if y + self.relevancy_radius[1] > SCREEN_SIZE[1]:
+            return False
+        
+        return True
