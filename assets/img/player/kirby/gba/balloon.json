@@ -1,0 +1,13 @@
+{
+    "type":"normal",
+    "loop":false,
+    "transitions_into":"float",
+    "dimensions":[5,1],
+    "framing":[
+       2,
+       2,
+       2,
+       2,
+       2
+    ]
+}

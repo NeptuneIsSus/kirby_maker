@@ -1,0 +1,15 @@
+{
+    "type":"normal",
+    "loop":true,
+    "dimensions":[8,1],
+    "framing":[
+       2,
+       3,
+       2,
+       3,
+       2,
+       3,
+       2,
+       3
+    ]
+}

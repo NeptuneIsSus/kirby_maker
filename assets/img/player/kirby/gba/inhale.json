@@ -1,0 +1,11 @@
+{
+    "type":"normal",
+    "loop":false,
+    "transitions_into":"inhaling",
+    "dimensions":[3,1],
+    "framing":[
+       4,
+       2,
+       2
+    ]
+}

@@ -1,0 +1,17 @@
+{
+    "type":"dynamic",
+    "loop":false,
+    "transitions_into":"fall",
+    "dimensions":[8,1],
+    "framing":[
+       1,
+       0,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2
+    ]
+}

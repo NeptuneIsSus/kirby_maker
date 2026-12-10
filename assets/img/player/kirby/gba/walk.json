@@ -1,5 +1,6 @@
 {
     "type":"normal",
+    "loop":true,
     "dimensions":[10,1],
     "framing":[
        4,

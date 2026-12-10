@@ -1,0 +1,9 @@
+{
+    "type":"normal",
+    "loop":true,
+    "dimensions":[2,1],
+    "framing":[
+        2,
+        2
+    ]
+}
