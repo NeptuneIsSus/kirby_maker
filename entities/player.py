@@ -35,6 +35,7 @@ class Player(Entity):
         #print("Velocity:",self.vx,self.vy)
 
         self.move_and_slide(delta)
+        camera.follow(self)
 
         #print("Position:",self.x,self.y)
 
