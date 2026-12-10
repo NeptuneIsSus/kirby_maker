@@ -1,6 +1,9 @@
 from pygame import Surface, image, Rect, transform
+import json
 
 loaded_sheets:dict[str,dict[str,dict]] = dict()
+
+animation_fps:float = 1/60
 
 class Sprite:
     def __init__(self, name="untitled sprite", centered:bool=True, offset_x:int=0, offset_y:int=0, flip_x:bool=False, flip_y:bool=False) -> None:
@@ -37,6 +40,12 @@ class Sprite:
         self.full_w:int = 0
         self.full_h:int = 0
 
+        self.timer:float = 0.0
+        self.anim_data:dict
+        self.anim_index:int = 0
+        self.anim_progress:int = 0
+        self.anim_framing:list[int]
+
     def set_image(self, name:str, hard_set:bool=False):
         global loaded_sheets
 
@@ -61,6 +70,15 @@ class Sprite:
         self.ysheet = grab["yflip"]
         self.ssheet = grab["sflip"]
 
+        self.anim_data = grab["anim_data"]
+        self.anim_index = 0
+        self.anim_progress = 0
+
+        if "framing" in self.anim_data:
+            self.anim_framing = self.anim_data["framing"]
+        else:
+            self.anim_framing = []
+
         self.set_frame(0)
 
     def add_image(self, file:str, name:str|None=None, x_frames:int=1, y_frames:int=1, allow_xflip:bool=False, allow_yflip:bool=False) -> None:
@@ -82,7 +100,7 @@ class Sprite:
             sheet_dimensions = (1,1)
             print(f"<!!> Sprite: \"{self.name}\" was given an image with invalid frames ({x_frames}x{y_frames}) <!!>")
 
-        img:Surface = image.load(file)
+        img:Surface = image.load(f"{file}.png")
         xflip:Surface|None = None
         yflip:Surface|None = None
         sflip:Surface|None = None
@@ -101,6 +119,10 @@ class Sprite:
         if allow_xflip and allow_yflip:
             sflip = transform.flip(img,True,True)
 
+        anim_data:dict
+        with open(f"{file}.json","r") as f:
+            anim_data = json.load(f)
+
         loaded_sheets[self.name][name] = {
             "img":img,
             "xflip":xflip,
@@ -109,7 +131,8 @@ class Sprite:
             "frames":frames,
             "sheet_dimensions":sheet_dimensions,
             "sheet_size":sheet_size,
-            "frame_size":frame_size
+            "frame_size":frame_size,
+            "anim_data":anim_data
         }
 
         #print(loaded_sheets)
@@ -188,6 +211,31 @@ class Sprite:
         position = (x,y)
 
         screen.blit(self.img, position)
+
+    def process(self, delta:float):
+        if self.anim_data["type"] == "still":
+            return
+
+        print("progress",self.anim_progress)
+        print("index",self.anim_index)
+
+        global animation_fps
+        self.timer += delta
+        if self.timer < animation_fps:
+            return
+
+        while self.timer >= animation_fps:
+            self.anim_progress += 1
+            self.timer -= animation_fps
+
+        frame:int = self.frame
+        while self.anim_progress >= self.anim_framing[self.anim_index]:
+            frame += 1
+            self.anim_progress -= self.anim_framing[self.anim_index]
+            self.anim_index = (self.anim_index + 1) % self.max_frame
+
+        if frame != self.frame:
+            self.set_frame(frame)
 
 class Entity:
     def __init__(self, x:float=0, y:float=0, name:str="untitled_sprite") -> None:

@@ -4,8 +4,8 @@ from systems.common import normalize
 
 class Player(Entity):
     def ready(self) -> None:
-        self.sprite.add_image("assets/img/player/kirby/gba/idle.png","idle",allow_xflip=True)
-        self.sprite.add_image("assets/img/player/kirby/gba/walk.png","walk",10,allow_xflip=True)
+        self.sprite.add_image("assets/img/player/kirby/gba/idle","idle",allow_xflip=True)
+        self.sprite.add_image("assets/img/player/kirby/gba/walk","walk",10,allow_xflip=True)
 
         self.sprite.set_image("idle")
 
@@ -46,7 +46,4 @@ class Player(Entity):
             return
 
         self.sprite.set_image("walk")
-        self.anim_timer += delta
-        if self.anim_timer >= 0.3:
-            self.anim_timer -= 0.3
-            self.sprite.add_frame()
+        self.sprite.process(delta)

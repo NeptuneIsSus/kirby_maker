@@ -19,9 +19,7 @@ clock = pygame.time.Clock()
 
 player = Player(name="kirby")
 
-def process():
-    delta = 0.166666
-
+def process(delta:float):
     player.process(delta)
 
 def draw():
@@ -52,15 +50,16 @@ def display_canvas():
     window.blit(scaled_canvas,(x,y))
 
 while True:
+    delta = clock.tick(60) / 1000
+
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             pygame.quit()
             sys.exit()
 
     controls.update()
-    process()
+    process(delta)
     draw()
     display_canvas()
     
     pygame.display.update()
-    clock.tick(60)
